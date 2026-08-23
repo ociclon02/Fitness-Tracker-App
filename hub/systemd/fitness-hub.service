@@ -1,0 +1,14 @@
+[Unit]
+Description=Fitness hub — receives meals from the phone over the home network
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Desktop/Projects/Fitness Tracker
+ExecStart=%h/Desktop/Projects/Fitness Tracker/.venv/bin/python -m uvicorn hub.server:app --host 0.0.0.0 --port 8787
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

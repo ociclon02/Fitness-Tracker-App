@@ -1,0 +1,29 @@
+# Photos and personal media — kept locally, never in git history
+data/media/
+data/inbox/
+data/outbox/
+tests/fixtures/*/photo_*.jpg
+
+# Runtime
+data/pipeline.log
+hub/.secret
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Flutter / Android
+app/build/
+app/.dart_tool/
+app/.flutter-plugins*
+app/android/local.properties
+app/android/.gradle/
+*.apk
+*.keystore
+
+# OS
+.DS_Store
+
+# Test and tooling caches
+.pytest_cache/
+data/.pipeline.lock

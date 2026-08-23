@@ -1,0 +1,10 @@
+[Unit]
+Description=Process queued meals with Claude Code
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Desktop/Projects/Fitness Tracker
+ExecStart=%h/Desktop/Projects/Fitness Tracker/hub/run_pipeline.sh
+# A run is a few minutes at most; anything longer has hung.
+TimeoutStartSec=900

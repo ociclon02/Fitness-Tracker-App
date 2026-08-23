@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/bin/python hub/scripts/append_log.py:*)",
+      "Bash(.venv/bin/python hub/scripts/build_index.py:*)",
+      "Bash(.venv/bin/python hub/scripts/resize_images.py:*)",
+      "Bash(.venv/bin/python hub/scripts/parse_activity.py:*)",
+      "Bash(.venv/bin/python hub/scripts/estimate_vo2.py:*)",
+      "Bash(.venv/bin/python hub/scripts/weekly_stats.py:*)",
+      "Bash(.venv/bin/python hub/scripts/backup.py:*)"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Check the meal queue every 10 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+# Fire immediately after the laptop wakes, so meals logged while it was shut
+# are estimated by the time he opens the app.
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
