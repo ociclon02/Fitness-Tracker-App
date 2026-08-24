@@ -162,15 +162,33 @@ async def post_meal(
 
 @app.get("/estimates", dependencies=[Depends(auth)])
 def get_estimates(since: str | None = None) -> dict:
-    """Estimates waiting for review. The phone polls this when it reaches the network."""
+    """Estimates waiting for review. The phone polls this when it reaches the network.
+
+    Each estimate is enriched with the capture context from the original meal.json —
+    when it was eaten, which slot, what he typed. The estimate schema itself does not
+    carry those, and normally the phone already knows them. It does not after a
+    reinstall, or on a second device, and without them the meal would be rebuilt with a
+    guessed time and no description.
+    """
     out = []
     for path in sorted(OUTBOX.glob("*.estimate.json")):
         if since and datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat() <= since:
             continue
         try:
-            out.append(read_json(path))
+            estimate = read_json(path)
         except json.JSONDecodeError:
             continue  # a half-written file from a run in progress; it will be there next poll
+
+        meal_file = INBOX / f"meal_{estimate.get('meal_id')}" / "meal.json"
+        if meal_file.exists():
+            try:
+                meal = read_json(meal_file)
+                for field in ("captured_at", "meal_slot", "description"):
+                    estimate.setdefault(field, meal.get(field))
+            except json.JSONDecodeError:
+                pass
+
+        out.append(estimate)
     return {"count": len(out), "estimates": out, "server_time": now_iso()}
 
 
@@ -274,14 +292,25 @@ def get_media(year: str, month: str, name: str) -> FileResponse:
 
 @app.get("/app.apk")
 def get_apk() -> FileResponse:
-    """Serve the current build so updating the phone is one tap. Deliberately open:
-    an APK is not a secret, and needing the token to install the app that holds the
-    token is a chicken-and-egg problem."""
-    apk = ROOT / "app" / "build" / "app" / "outputs" / "flutter-apk" / "app-release.apk"
-    if not apk.exists():
-        raise HTTPException(404, "no build yet — run: flutter build apk --release")
-    return FileResponse(apk, media_type="application/vnd.android.package-archive",
-                        filename="fitness.apk")
+    """Serve the current build so updating the phone is one tap.
+
+    Deliberately unauthenticated: an APK is not a secret, and requiring the token to
+    install the app that stores the token is a chicken-and-egg problem.
+
+    Prefers the arm64 split — every Android phone made in the last decade is arm64, and
+    the split build is 19 MB against the universal APK's 53 MB. The others are fallbacks
+    in build order of preference.
+    """
+    apk_dir = ROOT / "app" / "build" / "app" / "outputs" / "flutter-apk"
+    for name in ("app-arm64-v8a-release.apk", "app-release.apk",
+                 "app-armeabi-v7a-release.apk"):
+        apk = apk_dir / name
+        if apk.exists():
+            return FileResponse(apk,
+                                media_type="application/vnd.android.package-archive",
+                                filename="fitness.apk")
+    raise HTTPException(404, "no build yet — run: flutter build apk --release "
+                             "--split-per-abi")
 
 
 ensure_dirs()

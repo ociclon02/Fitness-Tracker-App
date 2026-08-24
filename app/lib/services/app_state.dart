@@ -215,12 +215,21 @@ class AppState extends ChangeNotifier {
       for (final json in await _hub.fetchEstimates()) {
         final id = json['meal_id'] as String?;
         if (id == null) continue;
-        final meal = store.meal(id);
-        if (meal == null) continue;
-        if (meal.status == MealStatus.queued || meal.status == MealStatus.pendingUpload) {
-          meal.applyEstimate(json);
-          await store.putMeal(meal);
+
+        var meal = store.meal(id);
+        if (meal == null) {
+          // An estimate for a meal this phone has never seen. Happens after a
+          // reinstall, or if he ever runs the app on a second device. Dropping it
+          // would strand the meal: the hub holds an estimate nobody can confirm, and
+          // it never reaches the log. Rebuild enough of the meal to review it.
+          meal = _adopt(id, json);
+        } else if (meal.status != MealStatus.queued &&
+            meal.status != MealStatus.pendingUpload) {
+          continue; // already reviewed or confirmed; his version wins
         }
+
+        meal.applyEstimate(json);
+        await store.putMeal(meal);
       }
 
       try {
@@ -238,6 +247,32 @@ class AppState extends ChangeNotifier {
       _syncing = false;
       notifyListeners();
     }
+  }
+
+  /// Reconstruct a meal from an estimate the phone has no local record of.
+  ///
+  /// The photos stay on the laptop — they are not worth re-downloading just to confirm
+  /// a set of numbers — so this meal shows its items and assumptions but no image.
+  Meal _adopt(String id, Map<String, dynamic> json) {
+    final capturedAt = DateTime.tryParse(
+          (json['captured_at'] ?? json['estimated_at'] ?? '') as String,
+        )?.toLocal() ??
+        DateTime.now();
+
+    // The hub sends meal_slot and description alongside the estimate. Falling back to
+    // the clock keeps this working against an older hub rather than filing everything
+    // as a snack.
+    final slot = json['meal_slot'] == null
+        ? slotForTime(capturedAt)
+        : slotFromString(json['meal_slot'] as String?);
+
+    return Meal(
+      mealId: id,
+      capturedAt: capturedAt,
+      slot: slot,
+      description: (json['description'] as String?) ?? '',
+      status: MealStatus.queued,
+    );
   }
 
   Future<bool> testConnection() async {
