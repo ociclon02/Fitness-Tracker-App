@@ -27,3 +27,7 @@ app/android/.gradle/
 # Test and tooling caches
 .pytest_cache/
 data/.pipeline.lock
+
+# Flutter build artefacts and pub cache
+app/.dart_tool/
+app/build/

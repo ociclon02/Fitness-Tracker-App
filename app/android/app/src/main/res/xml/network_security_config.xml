@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The hub is a laptop on the home LAN speaking plain HTTP, so cleartext must be allowed.
+
+  An earlier version of this file listed private ranges as <domain>10.0.0.0</domain> with
+  includeSubdomains, which does not work: Android matches <domain> entries as DNS labels,
+  not CIDR blocks, so "10.0.0.0" matches only that exact literal string. The app could not
+  have reached a hub at 192.168.1.40 at all. There is no way to express an IP range here.
+
+  So cleartext is permitted generally. That is a smaller concession than it looks: this
+  app contacts exactly one server, the address of which Octavio types in himself, and it
+  has no analytics, no ads, no crash reporting and no third-party SDK making requests he
+  did not ask for. There is no other traffic for a stricter policy to protect.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system"/>
+        </trust-anchors>
+    </base-config>
+</network-security-config>
