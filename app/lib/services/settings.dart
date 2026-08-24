@@ -17,9 +17,16 @@ class Settings {
   static Future<Settings> load() async =>
       Settings(await SharedPreferences.getInstance());
 
-  /// Default points at the hostname the hub advertises over mDNS. If that does not
-  /// resolve on his network he can paste the laptop's IP in Settings instead.
-  String get hubUrl => _prefs.getString(_kHubUrl) ?? 'http://fitness-hub.local:8787';
+  /// Defaults to the laptop's mDNS name rather than an IP.
+  ///
+  /// The IP changes every time the laptop joins a different network, and can change at
+  /// home too when the DHCP lease turns over. The .local name follows the machine, so
+  /// it keeps working in a hotel, at his parents', or tethered to his phone's hotspot.
+  ///
+  /// An earlier default was 'fitness-hub.local', which nothing publishes and so never
+  /// resolved. avahi publishes `<hostname>.local`, and the hostname here is `laptop`.
+  /// The IP still works as a fallback if a network blocks mDNS.
+  String get hubUrl => _prefs.getString(_kHubUrl) ?? 'http://laptop.local:8787';
   Future<void> setHubUrl(String v) async {
     var url = v.trim();
     if (url.isEmpty) return;
