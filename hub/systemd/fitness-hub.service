@@ -5,8 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=%h/Desktop/Projects/Fitness Tracker
-ExecStart=%h/Desktop/Projects/Fitness Tracker/.venv/bin/python -m uvicorn hub.server:app --host 0.0.0.0 --port 8787
+WorkingDirectory=/home/octavio-monreal/Desktop/Projects/Fitness Tracker
+# The executable path is quoted because this directory name contains a space, and
+# systemd splits ExecStart on whitespace. Without the quotes it fails with 203/EXEC.
+ExecStart="/home/octavio-monreal/Desktop/Projects/Fitness Tracker/.venv/bin/python" -m uvicorn hub.server:app --host 0.0.0.0 --port 8787
 Restart=on-failure
 RestartSec=5
 

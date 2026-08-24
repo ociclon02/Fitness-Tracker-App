@@ -4,7 +4,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/Desktop/Projects/Fitness Tracker
-ExecStart=%h/Desktop/Projects/Fitness Tracker/hub/run_pipeline.sh
+WorkingDirectory=/home/octavio-monreal/Desktop/Projects/Fitness Tracker
+ExecStart="/home/octavio-monreal/Desktop/Projects/Fitness Tracker/hub/run_pipeline.sh"
 # A run is a few minutes at most; anything longer has hung.
 TimeoutStartSec=900

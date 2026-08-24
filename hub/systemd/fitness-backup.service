@@ -3,5 +3,5 @@ Description=Back up the fitness log and food library
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/Desktop/Projects/Fitness Tracker
-ExecStart=%h/Desktop/Projects/Fitness Tracker/.venv/bin/python hub/scripts/backup.py
+WorkingDirectory=/home/octavio-monreal/Desktop/Projects/Fitness Tracker
+ExecStart="/home/octavio-monreal/Desktop/Projects/Fitness Tracker/.venv/bin/python" "/home/octavio-monreal/Desktop/Projects/Fitness Tracker/hub/scripts/backup.py"
