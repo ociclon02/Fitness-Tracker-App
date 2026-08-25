@@ -31,3 +31,30 @@ data/.pipeline.lock
 # Flutter build artefacts and pub cache
 app/.dart_tool/
 app/build/
+
+# ---------------------------------------------------------------------------
+# Personal data. This repo is public; the code is shareable, the record of
+# what one person ate and weighed is not.
+#
+# Templates ending .example.md ARE tracked, so a clone is still usable and the
+# structure is documented. The real files stay on the machine.
+# ---------------------------------------------------------------------------
+
+# The log: every meal, weigh-in and session. The most private thing here.
+data/log/*/*.jsonl
+data/log/corrections.jsonl
+
+# Body metrics and goals: age, weight, body fat, target rate.
+_config/profile.md
+_config/targets.md
+
+# Machine-specific: carries the hub token and the LAN address.
+SETUP.md
+
+# The food library reveals shopping habits and daily routine. Untracked by
+# default; delete this line if you would rather share it.
+references/foods/products/*.md
+references/foods/recipes/*.md
+
+# The ICM paper is a third-party academic work; linked in the README, not redistributed.
+ICM.pdf

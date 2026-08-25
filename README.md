@@ -1,7 +1,7 @@
 # Fitness Tracker
 
 A personal fitness workspace: diet, training and body, for one person. Built as an
-[ICM](ICM.pdf) workspace — the folder structure is the orchestration, plain files are the
+[ICM](https://arxiv.org/abs/2603.16021) workspace — the folder structure is the orchestration, plain files are the
 interface between stages, and every intermediate output is something you can open and edit.
 
 ## How the AI part works
